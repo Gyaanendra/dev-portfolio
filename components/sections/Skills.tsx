@@ -46,79 +46,82 @@ const backendDevOpsHardwareSkills = [
   "ESP32",
 ];
 
+const skillGroups = [
+  {
+    index: "01",
+    title: "Frontend & Interface",
+    items: frontendSkills,
+  },
+  {
+    index: "02",
+    title: "AI, ML & Data",
+    items: pythonAIMLSkills,
+  },
+  {
+    index: "03",
+    title: "Backend, Infra & IoT",
+    items: backendDevOpsHardwareSkills,
+  },
+];
+
 export default function Skills() {
   return (
     <section
       id="skills"
-      className="scroll-mt-28 sm:scroll-mt-32 pt-4 sm:pt-6 flex flex-col gap-6 fade-up-element"
+      className="scroll-mt-28 sm:scroll-mt-32 pt-4 sm:pt-6 flex flex-col gap-10 fade-up-element"
     >
+      {/* Header */}
       <div className="border-b border-border-custom pb-4 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-2">
-        <h2 className="font-serif text-5xl md:text-6xl tracking-tight">
-          02 / Skills
+        <h2 className="font-serif text-5xl md:text-6xl tracking-tight text-foreground">
+          Skills
         </h2>
-        <span className="text-xs font-mono text-muted">
-          ✦ Comprehensive Technical Arsenal &amp; Tools
+        <span className="text-xs font-mono uppercase tracking-[0.2em] text-muted">
+          Technical Arsenal &amp; Tools
         </span>
       </div>
 
-      <p className="text-xs text-muted max-w-lg mb-2 fade-up-item delay-100 font-mono">
-        Dynamic horizontal index of tools, packages, and frameworks. Hover to
-        pause the scroll and inspect.
-      </p>
+      {/* 3-Column Editorial Index (Open Canvas, Hairline Dividers) */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-8 font-mono fade-up-item delay-100">
+        {skillGroups.map((group) => (
+          <div
+            key={group.title}
+            className="flex flex-col gap-4 border-t border-border-custom/60 pt-5"
+          >
+            <div className="flex items-baseline justify-between">
+              <h3 className="text-xs font-bold uppercase tracking-widest text-foreground">
+                <span className="text-accent mr-2">{group.index}</span>
+                {group.title}
+              </h3>
+              <span className="text-[10px] text-muted">{group.items.length}</span>
+            </div>
 
-      <div className="border-y border-border-custom py-6 flex flex-col gap-6 select-none bg-card/20 relative fade-up-item delay-200">
-        {/* ROW 1: Frontend & App Dev */}
-        <div className="relative w-full overflow-hidden py-1">
-          <div className="animate-marquee flex gap-12 whitespace-nowrap">
-            {[...frontendSkills, ...frontendSkills, ...frontendSkills].map(
-              (skill, idx) => (
+            <div className="flex flex-wrap gap-x-4 gap-y-2">
+              {group.items.map((skill) => (
                 <span
-                  key={idx}
-                  className="text-lg md:text-2xl font-bold tracking-tight text-muted/60 hover:text-accent transition-colors duration-200 inline-block px-2 cursor-default font-serif"
+                  key={skill}
+                  className="text-sm text-foreground/80 hover:text-accent transition-colors duration-150 cursor-default"
                 >
                   {skill}
                 </span>
-              ),
-            )}
+              ))}
+            </div>
           </div>
-        </div>
+        ))}
+      </div>
 
-        <div className="border-t border-border-custom/50 w-full" />
-
-        {/* ROW 2: AI & Python */}
-        <div className="relative w-full overflow-hidden py-1">
-          <div className="animate-marquee-reverse flex gap-12 whitespace-nowrap">
-            {[...pythonAIMLSkills, ...pythonAIMLSkills, ...pythonAIMLSkills].map(
-              (skill, idx) => (
-                <span
-                  key={idx}
-                  className="text-lg md:text-2xl font-bold tracking-tight text-muted/60 hover:text-accent transition-colors duration-200 inline-block px-2 cursor-default font-serif"
-                >
-                  {skill}
-                </span>
-              ),
-            )}
-          </div>
-        </div>
-
-        <div className="border-t border-border-custom/50 w-full" />
-
-        {/* ROW 3: Backend & Hardware */}
-        <div className="relative w-full overflow-hidden py-1">
-          <div className="animate-marquee flex gap-12 whitespace-nowrap">
-            {[
-              ...backendDevOpsHardwareSkills,
-              ...backendDevOpsHardwareSkills,
-              ...backendDevOpsHardwareSkills,
-            ].map((skill, idx) => (
+      {/* Minimalist Continuous Ticker */}
+      <div className="border-y border-border-custom/60 py-4 overflow-hidden select-none fade-up-item delay-200">
+        <div className="animate-marquee flex gap-10 whitespace-nowrap">
+          {[...frontendSkills, ...pythonAIMLSkills, ...backendDevOpsHardwareSkills].map(
+            (skill, idx) => (
               <span
                 key={idx}
-                className="text-lg md:text-2xl font-bold tracking-tight text-muted/60 hover:text-accent transition-colors duration-200 inline-block px-2 cursor-default font-serif"
+                className="text-sm md:text-base font-serif uppercase tracking-widest text-muted/60 hover:text-accent transition-colors duration-150 cursor-default"
               >
                 {skill}
               </span>
-            ))}
-          </div>
+            ),
+          )}
         </div>
       </div>
     </section>

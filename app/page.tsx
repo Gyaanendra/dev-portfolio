@@ -2,8 +2,6 @@
 
 import { useEffect, useState, useRef, useCallback } from "react";
 import { useLenis } from "lenis/react";
-import ThemeToggle from "@/components/ThemeToggle";
-import VerticalDock from "@/components/VerticalDock";
 import EmbeddedChat from "@/components/chat/EmbeddedChat";
 
 import Hero from "@/components/sections/Hero";
@@ -187,7 +185,7 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="relative min-h-screen bg-background text-foreground antialiased overflow-x-hidden pb-12 selection:bg-accent selection:text-background font-mono">
+    <div className="relative min-h-screen bg-background text-foreground antialiased overflow-x-hidden selection:bg-accent selection:text-background font-mono">
       {/* Staggered page transition curtain overlay */}
       {isNavTransitioning && (
         <div
@@ -214,61 +212,39 @@ export default function Home() {
         </div>
       )}
 
-      {/* Left Side Middle Vertical Dock Station with Fluid Motion */}
-      <div className="hidden md:block">
-        <VerticalDock
-          activeSection={activeSection}
-          onNavClick={handleNavClick}
-          onLogoClick={handleLogoClick}
+      {/* Floating Mobile Menu Button Only */}
+      <button
+        ref={hamburgerRef}
+        onClick={() => {
+          if (hamburgerRef.current) {
+            const r = hamburgerRef.current.getBoundingClientRect();
+            setMenuOrigin({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+          }
+          if (mobileMenuOpen) {
+            closeMenu();
+          } else {
+            setMobileMenuOpen(true);
+          }
+        }}
+        className="md:hidden fixed top-4 right-4 z-50 flex flex-col justify-center items-center w-10 h-10 rounded-full border border-border-custom bg-card/90 backdrop-blur-md shadow-md text-foreground hover:text-accent focus:outline-none transition-colors"
+        aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+      >
+        <span
+          className={`block w-4 h-[1.5px] bg-current rounded-full transition-transform duration-300 origin-center ${
+            mobileMenuOpen ? "rotate-45 translate-y-[2.5px]" : "-translate-y-[3px]"
+          }`}
         />
-      </div>
-
-      {/* Floating Mobile Top Bar with Logo & Hamburger */}
-      <div className="md:hidden fixed top-3 left-4 right-4 z-50 flex items-center justify-between p-2 pl-4 rounded-full border border-border-custom bg-card/80 backdrop-blur-md shadow-md">
-        <a
-          href="#"
-          onClick={handleLogoClick}
-          className="font-bold tracking-tight text-foreground transition-colors hover:text-accent font-serif text-lg"
-        >
-          G.Prakash
-        </a>
-
-        <div className="flex items-center gap-2">
-          <ThemeToggle className="w-8 h-8 rounded-full border-0 bg-transparent" />
-          <button
-            ref={hamburgerRef}
-            onClick={() => {
-              if (hamburgerRef.current) {
-                const r = hamburgerRef.current.getBoundingClientRect();
-                setMenuOrigin({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
-              }
-              if (mobileMenuOpen) {
-                closeMenu();
-              } else {
-                setMobileMenuOpen(true);
-              }
-            }}
-            className="flex flex-col justify-center items-center w-8 h-8 rounded-full text-muted hover:text-accent focus:outline-none transition-colors"
-            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-          >
-            <span
-              className={`block w-4 h-[1.5px] bg-current rounded-full transition-transform duration-300 origin-center ${
-                mobileMenuOpen ? "rotate-45 translate-y-[2.5px]" : "-translate-y-[3px]"
-              }`}
-            />
-            <span
-              className={`block w-4 h-[1.5px] bg-current rounded-full transition-opacity duration-200 ${
-                mobileMenuOpen ? "opacity-0" : "opacity-100"
-              }`}
-            />
-            <span
-              className={`block w-4 h-[1.5px] bg-current rounded-full transition-transform duration-300 origin-center ${
-                mobileMenuOpen ? "-rotate-45 -translate-y-[2.5px]" : "translate-y-[3px]"
-              }`}
-            />
-          </button>
-        </div>
-      </div>
+        <span
+          className={`block w-4 h-[1.5px] bg-current rounded-full transition-opacity duration-200 ${
+            mobileMenuOpen ? "opacity-0" : "opacity-100"
+          }`}
+        />
+        <span
+          className={`block w-4 h-[1.5px] bg-current rounded-full transition-transform duration-300 origin-center ${
+            mobileMenuOpen ? "-rotate-45 -translate-y-[2.5px]" : "translate-y-[3px]"
+          }`}
+        />
+      </button>
 
       {/* Mobile circular menu overlay */}
       <div
@@ -329,11 +305,6 @@ export default function Home() {
               transform: mobileMenuOpen && !closing ? "translateY(0)" : "translateY(16px)",
             }}
           >
-            <div className="flex items-center gap-3">
-              <span className="text-xs text-muted font-mono">Theme:</span>
-              <ThemeToggle />
-            </div>
-
             {/* Social links */}
             <div className="flex items-center gap-6 text-xs text-muted font-mono">
               <a
@@ -357,10 +328,12 @@ export default function Home() {
         </div>
       </div>
 
+      {/* Full-Screen Hero & About */}
+      <Hero />
+      <About isChatOpen={isChatOpen} onToggleChat={handleToggleChat} />
+
       {/* Main Container */}
-      <main className="max-w-5xl mx-auto px-6 pt-16 sm:pt-20 md:pt-24 flex flex-col gap-24 md:gap-36">
-        <Hero />
-        <About isChatOpen={isChatOpen} onToggleChat={handleToggleChat} />
+      <main className="max-w-5xl mx-auto px-6 pt-12 sm:pt-16 flex flex-col gap-24 md:gap-36">
         <Skills />
         <Experience />
         <CodingProfiles />

@@ -89,7 +89,7 @@ export default function Leadership() {
       {/* ─── SECTION 07: Leadership Header ─── */}
       <div className="border-b border-border-custom pb-4 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-3">
         <h2 className="font-serif text-5xl md:text-6xl tracking-tight text-foreground">
-          07 / Leadership
+          Leadership
         </h2>
         <p className="text-xs sm:text-sm text-muted font-mono max-w-xs sm:text-right">
           Roles where I led teams, ran events, or shipped things beyond coursework.

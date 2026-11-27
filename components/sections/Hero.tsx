@@ -12,24 +12,8 @@ import {
   LinkedinIcon,
 } from "@animateicons/react/lucide";
 
-interface SkillItem {
-  id: string;
-  symbol: string;
-  name: string;
-}
-
-const SKILLS_TILES: SkillItem[] = [
-  { id: "python", symbol: "Py", name: "Python" },
-  { id: "react", symbol: "Re", name: "React" },
-  { id: "nextjs", symbol: "Nx", name: "Next.js" },
-  { id: "ai", symbol: "AI", name: "LLMs & AI" },
-  { id: "typescript", symbol: "Ts", name: "TypeScript" },
-  { id: "docker", symbol: "Dk", name: "Docker" },
-];
-
 export default function Hero() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [activeTooltip, setActiveTooltip] = useState<string | null>(null);
   const [copiedItem, setCopiedItem] = useState<string | null>(null);
 
   const handleCopy = (text: string, label: string) => {
@@ -46,37 +30,37 @@ export default function Hero() {
 
       const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
 
-      tl.from(".hero-portrait-col", {
+      tl.from(".hero-title-row", {
         opacity: 0,
-        x: -30,
-        duration: 0.8,
+        y: 18,
+        duration: 0.7,
       })
         .from(
-          ".hero-center-col",
+          ".hero-copy-col",
           {
             opacity: 0,
             y: 20,
-            duration: 0.8,
+            duration: 0.7,
           },
-          "-=0.5"
+          "-=0.45"
         )
         .from(
-          ".hero-right-col",
+          ".hero-visual-col",
           {
             opacity: 0,
-            x: 30,
+            x: 24,
             duration: 0.8,
           },
-          "-=0.5"
+          "-=0.55"
         )
         .from(
           ".hero-footer-bar",
           {
             opacity: 0,
-            y: 15,
-            duration: 0.6,
+            y: 12,
+            duration: 0.5,
           },
-          "-=0.3"
+          "-=0.35"
         );
     },
     { scope: containerRef }
@@ -87,190 +71,163 @@ export default function Hero() {
       ref={containerRef}
       id="hero"
       style={{ fontFamily: "var(--font-trt-interval), 'TRT INTERVAL', monospace" }}
-      className="relative w-full pt-2 sm:pt-4 pb-12 flex flex-col select-none text-[#000000] dark:text-[#ffffff]"
+      className="relative w-full min-h-screen overflow-hidden flex flex-col justify-between select-none text-foreground bg-background"
     >
-      {/* ─── 3-COLUMN CONTENT GRID (Placed directly on the page, no outer card container) ─── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 xl:gap-12 items-stretch w-full">
-
-        {/* ─── COLUMN 1 (LEFT): Rounded Portrait Photo (Clean Authentic Treatment) ─── */}
-        <div className="hero-portrait-col lg:col-span-4 flex items-center justify-center">
-          <div className="relative w-full h-[360px] sm:h-[440px] lg:h-full min-h-[400px] rounded-[28px] sm:rounded-[36px] overflow-hidden bg-[#9C9C9C]/10 border border-[#9C9C9C]/20 shadow-sm group">
-            <Image
-              src="/images/hero.jpg"
-              alt="Gyanendra Prakash"
-              fill
-              priority
-              sizes="(max-width: 768px) 100vw, 380px"
-              className="object-cover object-[center_28%] grayscale contrast-110 group-hover:grayscale-0 transition-all duration-700 ease-out group-hover:scale-105"
-            />
-            {/* Subtle splash hover gradient */}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#000000]/30 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-          </div>
-        </div>
-
-        {/* ─── COLUMN 2 (CENTER): Intro & Bio Narrative ─── */}
-        <div className="hero-center-col lg:col-span-5 flex flex-col justify-start gap-6 sm:gap-8">
-          {/* Top Block: Greeting + Bio */}
-          <div className="flex flex-col gap-4">
-            {/* Header: Strong hook with name */}
-            <div>
-              <h1 className="font-extrabold text-4xl sm:text-5xl md:text-6xl tracking-tight font-serif leading-none text-[#000000] dark:text-[#ffffff]">
-                Hi, I&apos;m Gyanendra.
-              </h1>
-            </div>
-
-            {/* Tech Quote Statement */}
-            <div className="flex flex-col gap-2.5 text-base sm:text-lg md:text-xl leading-relaxed text-[#000000]/85 dark:text-[#ffffff]/85 font-serif pt-1">
-              <p>
-                &ldquo;A <span className="italic text-accent">bug</span> is never just a mistake. It represents something bigger. An <span className="italic text-accent">error of thinking</span> that makes you who you are.&rdquo;
-              </p>
-              <div className="flex items-center gap-2 text-xs font-mono text-muted tracking-wider uppercase">
-                <span className="text-accent font-bold">/</span>
-                <span>mr. robot · eps1.2_d3bug</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* ─── COLUMN 3 (RIGHT): SKILLS Grid + EXPERIENCE (matching reference placement) ─── */}
-        <div className="hero-right-col lg:col-span-3 flex flex-col justify-between gap-6 sm:gap-8">
-
-          {/* Top Block: CORE STACK Heading & 3x2 Grid */}
-          <div className="flex flex-col gap-3">
-            <div className="flex items-baseline justify-between">
-              <h2 className="text-xl sm:text-2xl font-extrabold uppercase tracking-wide font-serif text-[#000000] dark:text-[#ffffff]">
-                CORE STACK
-              </h2>
-              <span className="text-[10px] text-accent font-semibold tracking-wider uppercase">
-                DAILY DRIVERS
-              </span>
-            </div>
-
-            {/* 3x2 Grid of Monochromatic Badges with Splash Accent */}
-            <div className="grid grid-cols-3 gap-2.5 sm:gap-3 max-w-[210px]">
-              {SKILLS_TILES.map((skill) => (
-                <div
-                  key={skill.id}
-                  onMouseEnter={() => setActiveTooltip(skill.name)}
-                  onMouseLeave={() => setActiveTooltip(null)}
-                  className="relative aspect-square rounded-[14px] sm:rounded-2xl bg-[#000000] dark:bg-[#111111] text-[#ffffff] flex items-center justify-center font-bold text-base sm:text-lg shadow-sm border border-[#9C9C9C]/30 hover:border-accent hover:scale-105 transition-all duration-200 cursor-pointer select-none group"
-                  title={skill.name}
-                >
-                  <span className="tracking-tight group-hover:text-accent transition-colors">
-                    {skill.symbol}
-                  </span>
-
-                  {/* Subtle splash dot indicator on hover */}
-                  <span className="absolute bottom-1.5 w-1 h-1 rounded-full bg-accent opacity-0 group-hover:opacity-100 transition-opacity" />
-                </div>
-              ))}
-            </div>
-
-            {/* Dynamic skill name preview */}
-            <div className="h-4 text-xs font-mono text-[#9C9C9C]">
-              {activeTooltip ? (
-                <span className="text-[#000000] dark:text-[#ffffff] font-medium">
-                  ✦ {activeTooltip}
-                </span>
-              ) : (
-                "Hover badges to inspect"
-              )}
-            </div>
-          </div>
-
-          {/* Bottom Block of Right Column: EXPERIENCE (matching reference placement) */}
-          <div className="flex flex-col gap-3 pt-2">
-            <h2 className="text-xl sm:text-2xl font-extrabold uppercase tracking-wide font-serif text-[#000000] dark:text-[#ffffff]">
-              EXPERIENCE
-            </h2>
-
-            <div className="flex flex-col gap-3.5">
-              {/* Role 1 */}
-              <div>
-                <div className="flex items-center gap-2 text-base sm:text-lg font-bold text-[#000000] dark:text-[#ffffff]">
-                  <span> 2026</span>
-
-                </div>
-                <div className="text-sm sm:text-base text-[#9C9C9C] dark:text-[#b0b0b0]">
-                  Full Stack AI Engineer at Hypotenuse Analytics
-                </div>
-              </div>
-
-              {/* Role 2 */}
-              <div>
-                <div className="text-base sm:text-lg font-bold text-[#000000] dark:text-[#ffffff]">
-                  2025
-                </div>
-                <div className="text-sm sm:text-base text-[#9C9C9C] dark:text-[#b0b0b0]">
-                  Backend Django Intern at Ezlearn
-                </div>
-              </div>
-            </div>
-          </div>
-
-        </div>
-
+      {/* ─── FULL-HEIGHT RIGHT INK PORTRAIT BLEED ─── */}
+      <div className="hero-visual-col pointer-events-none lg:absolute lg:inset-y-0 lg:right-0 lg:w-[54vw] w-full h-[44vh] sm:h-[50vh] lg:h-full relative z-0">
+        <Image
+          src="/gyanendra-ink-portrait.png"
+          alt="Gyanendra Prakash Ink Portrait"
+          fill
+          priority
+          sizes="(max-width: 1024px) 100vw, 54vw"
+          className="object-cover object-[76%_18%] select-none"
+        />
+        {/* Soft edge blend so text on the left never collides with ink wisps */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent lg:bg-gradient-to-r lg:from-background lg:via-background/15 lg:to-transparent"
+        />
       </div>
 
-      {/* ─── BOTTOM ROW: Footer Contact Strip (Matching Reference Placement) ─── */}
-      <div className="hero-footer-bar mt-10 sm:mt-12 pt-6 border-t border-[#9C9C9C]/25 flex flex-wrap items-center justify-between gap-y-3 gap-x-6 text-xs sm:text-sm text-[#9C9C9C]">
+      {/* ─── FOREGROUND EDITORIAL CONTENT (Full-Screen Width) ─── */}
+      <div className="relative z-10 max-w-[1440px] mx-auto w-full flex-1 px-6 sm:px-12 lg:px-20 pt-8 sm:pt-10 pb-8 flex flex-col justify-between gap-8">
+        {/* TOP MICRO HEADER */}
+        <div className="hero-title-row flex items-center justify-between w-full lg:max-w-[50%]">
+          <div className="flex items-center gap-3 text-xs font-mono tracking-[0.25em] uppercase text-foreground">
+            <span className="font-bold">GP</span>
+            <span className="text-border-custom">/</span>
+            <span className="text-muted">PORTFOLIO</span>
+          </div>
 
-        {/* 1. Phone */}
-        <button
-          onClick={() => handleCopy(contactJson.contact.tel, "phone")}
-          className="flex items-center gap-2.5 text-[#000000] dark:text-[#ffffff] hover:text-accent transition-colors cursor-pointer group"
-          title="Click to copy phone number"
-        >
-          <span className="w-5 h-5 rounded-full bg-[#000000] dark:bg-[#ffffff] text-[#ffffff] dark:text-[#000000] flex items-center justify-center group-hover:bg-accent group-hover:text-[#000000] transition-colors flex-shrink-0">
-            <PhoneIcon size={12} className="pointer-events-none" />
-          </span>
-          <span className="font-medium text-[#000000] dark:text-[#ffffff] group-hover:text-accent transition-colors">{contactJson.contact.tel}</span>
-          {copiedItem === "phone" && (
-            <span className="text-[10px] font-mono text-accent">✓ copied!</span>
-          )}
-        </button>
+          <div className="flex items-center gap-6 text-xs font-mono uppercase tracking-widest text-muted">
+            <a href="#about" className="hover:text-accent transition-colors hidden sm:inline">
+              About
+            </a>
+            <a href="#projects" className="hover:text-accent transition-colors hidden sm:inline">
+              Projects
+            </a>
+            <a href="#contact" className="hover:text-accent transition-colors hidden sm:inline">
+              Contact
+            </a>
+            <span className="font-bold text-foreground">20.26</span>
+          </div>
+        </div>
 
-        {/* 2. Email */}
-        <button
-          onClick={() => handleCopy(contactJson.contact.email, "email")}
-          className="flex items-center gap-2.5 text-[#000000] dark:text-[#ffffff] hover:text-accent transition-colors cursor-pointer group"
-          title="Click to copy email address"
-        >
-          <span className="w-5 h-5 rounded-full bg-[#000000] dark:bg-[#ffffff] text-[#ffffff] dark:text-[#000000] flex items-center justify-center group-hover:bg-accent group-hover:text-[#000000] transition-colors flex-shrink-0">
-            <MailIcon size={12} className="pointer-events-none" />
-          </span>
-          <span className="font-medium text-[#000000] dark:text-[#ffffff] group-hover:text-accent transition-colors">{contactJson.contact.email}</span>
-          {copiedItem === "email" && (
-            <span className="text-[10px] font-mono text-accent">✓ copied!</span>
-          )}
-        </button>
+        {/* MAIN LEFT EDITORIAL BLOCK */}
+        <div className="hero-copy-col flex flex-col gap-6 lg:max-w-[50%] my-auto py-4">
+          <div className="space-y-2.5">
+            <p className="text-xs font-mono uppercase tracking-[0.25em] text-accent font-bold">
+              AI Engineer &amp; Full Stack Developer
+            </p>
+            <h1 className="font-serif font-bold text-4xl sm:text-6xl xl:text-[4.5rem] tracking-tight uppercase leading-[1.0] text-foreground">
+              GYANENDRA
+              <br />
+              PRAKASH
+            </h1>
+          </div>
 
-        {/* 3. GitHub */}
-        <a
-          href={contactJson.contact.social.GitHub.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center gap-2.5 text-[#000000] dark:text-[#ffffff] hover:text-accent transition-colors group"
-        >
-          <span className="w-5 h-5 rounded-full bg-[#000000] dark:bg-[#ffffff] text-[#ffffff] dark:text-[#000000] flex items-center justify-center group-hover:bg-accent group-hover:text-[#000000] transition-colors flex-shrink-0">
-            <GithubIcon size={12} className="pointer-events-none" />
-          </span>
-          <span className="font-medium text-[#000000] dark:text-[#ffffff] group-hover:text-accent transition-colors">github.com/Gyaanendra</span>
-        </a>
+          <p className="text-sm sm:text-base leading-relaxed text-muted font-mono max-w-md">
+            Architecting autonomous AI systems, scalable full-stack
+            applications, and self-hosted cloud infrastructure — turning raw
+            ideas into living software.
+          </p>
 
-        {/* 4. LinkedIn */}
-        <a
-          href={contactJson.contact.social.LinkedIn.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center gap-2.5 text-[#000000] dark:text-[#ffffff] hover:text-accent transition-colors group"
-        >
-          <span className="w-5 h-5 rounded-full bg-[#000000] dark:bg-[#ffffff] text-[#ffffff] dark:text-[#000000] flex items-center justify-center group-hover:bg-accent group-hover:text-[#000000] transition-colors flex-shrink-0">
-            <LinkedinIcon size={12} className="pointer-events-none" />
-          </span>
-          <span className="font-medium text-[#000000] dark:text-[#ffffff] group-hover:text-accent transition-colors">linkedin.com/in/gyanendra</span>
-        </a>
+          {/* Ink-Stamp CTA + Resume */}
+          <div className="flex flex-wrap items-center gap-4 pt-1">
+            <a
+              href="#projects"
+              className="inline-flex items-center gap-3 bg-foreground text-background hover:bg-accent hover:text-background px-6 py-3 text-xs sm:text-sm font-mono font-bold uppercase tracking-widest transition-colors duration-200"
+            >
+              <span>Explore Work</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <a
+              href="/resume.pdf"
+              download="Gyanendra_Prakash_Resume.pdf"
+              className="inline-flex items-center gap-2 border border-border-custom hover:border-accent text-foreground hover:text-accent px-5 py-3 text-xs sm:text-sm font-mono uppercase tracking-widest transition-colors duration-200"
+            >
+              <span>Resume</span>
+            </a>
+          </div>
 
+          {/* 3-Column Editorial Pillars */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-6 border-t border-border-custom/60 font-mono">
+            <div className="space-y-1.5">
+              <h2 className="text-xs font-bold uppercase tracking-widest text-foreground">
+                <span className="text-accent mr-1.5">01</span>AI SYSTEMS
+              </h2>
+              <p className="text-xs text-muted leading-relaxed">
+                Autonomous agents, RAG pipelines &amp; fine-tuned LLMs.
+              </p>
+            </div>
+
+            <div className="space-y-1.5">
+              <h2 className="text-xs font-bold uppercase tracking-widest text-foreground">
+                <span className="text-accent mr-1.5">02</span>FULL STACK
+              </h2>
+              <p className="text-xs text-muted leading-relaxed">
+                Next.js, React, FastAPI, PostgreSQL &amp; GSAP.
+              </p>
+            </div>
+
+            <div className="space-y-1.5">
+              <h2 className="text-xs font-bold uppercase tracking-widest text-foreground">
+                <span className="text-accent mr-1.5">03</span>INFRA
+              </h2>
+              <p className="text-xs text-muted leading-relaxed">
+                24/7 self-hosted Linux server &amp; Docker ops.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* BOTTOM ROW: Single-Line Minimalist Footer Contact Strip */}
+        <div className="hero-footer-bar pt-4 border-t border-border-custom/60 flex flex-wrap items-center gap-y-2 gap-x-5 text-[11px] sm:text-xs text-muted lg:max-w-[54%]">
+          <button
+            onClick={() => handleCopy(contactJson.contact.tel, "phone")}
+            className="flex items-center gap-1.5 text-foreground hover:text-accent transition-colors cursor-pointer group"
+            title="Click to copy phone number"
+          >
+            <PhoneIcon size={12} className="text-accent pointer-events-none" />
+            <span className="font-medium">{contactJson.contact.tel}</span>
+            {copiedItem === "phone" && (
+              <span className="text-[10px] font-mono text-accent">✓</span>
+            )}
+          </button>
+
+          <button
+            onClick={() => handleCopy(contactJson.contact.email, "email")}
+            className="flex items-center gap-1.5 text-foreground hover:text-accent transition-colors cursor-pointer group"
+            title="Click to copy email address"
+          >
+            <MailIcon size={12} className="text-accent pointer-events-none" />
+            <span className="font-medium">{contactJson.contact.email}</span>
+            {copiedItem === "email" && (
+              <span className="text-[10px] font-mono text-accent">✓</span>
+            )}
+          </button>
+
+          <a
+            href={contactJson.contact.social.GitHub.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1.5 text-foreground hover:text-accent transition-colors"
+          >
+            <GithubIcon size={12} className="text-accent pointer-events-none" />
+            <span className="font-medium">GitHub</span>
+          </a>
+
+          <a
+            href={contactJson.contact.social.LinkedIn.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1.5 text-foreground hover:text-accent transition-colors"
+          >
+            <LinkedinIcon size={12} className="text-accent pointer-events-none" />
+            <span className="font-medium">LinkedIn</span>
+          </a>
+        </div>
       </div>
     </section>
   );

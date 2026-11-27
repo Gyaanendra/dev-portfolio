@@ -12,7 +12,7 @@ export default function EducationClubs() {
       <div className="flex flex-col gap-6">
         <div className="border-b border-border-custom pb-4 flex items-center justify-between">
           <h2 className="font-serif text-4xl md:text-5xl tracking-tight text-foreground">
-            06 / Education
+            Education
           </h2>
           <span className="text-xs font-mono text-muted">✦ Academic Journey</span>
         </div>
@@ -67,7 +67,7 @@ export default function EducationClubs() {
       <div className="flex flex-col gap-6">
         <div className="border-b border-border-custom pb-4 flex items-center justify-between">
           <h2 className="font-serif text-4xl md:text-5xl tracking-tight text-foreground">
-            07 / Leadership
+            Leadership
           </h2>
           <span className="text-xs font-mono text-muted">✦ Student Initiatives</span>
         </div>

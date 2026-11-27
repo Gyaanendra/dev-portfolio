@@ -275,16 +275,16 @@ function ProfileHeatmap({
 
         {/* Controls: Year selector pills + refresh button */}
         <div className="flex items-center gap-2 shrink-0">
-          {/* Year selector pills */}
-          <div className="hidden sm:flex items-center gap-1 p-0.5 rounded-sm border border-border-custom bg-background/50">
+          {/* Year selector */}
+          <div className="hidden sm:flex items-center gap-1 border border-border-custom p-0.5">
             {yearOptions.map((opt) => (
               <button
                 key={opt.label}
                 onClick={() => setMode(opt.value)}
-                className={`px-2.5 py-1 text-[11px] font-mono rounded-xs transition-colors duration-150 ${
+                className={`px-2.5 py-1 text-[11px] font-mono uppercase tracking-wider transition-colors duration-150 cursor-pointer ${
                   opt.value === mode
-                    ? "bg-accent text-background font-semibold"
-                    : "text-muted hover:text-foreground hover:bg-foreground/5"
+                    ? "bg-foreground text-background font-bold"
+                    : "text-muted hover:text-accent"
                 }`}
               >
                 {opt.label}
@@ -299,7 +299,7 @@ function ProfileHeatmap({
               const val = e.target.value;
               setMode(val === "Recent" ? null : Number(val));
             }}
-            className="sm:hidden px-2 py-1 text-[11px] font-mono bg-background border border-border-custom rounded-sm text-foreground focus:outline-none focus:border-accent cursor-pointer"
+            className="sm:hidden px-2 py-1 text-[11px] font-mono bg-background border border-border-custom text-foreground focus:outline-none focus:border-accent cursor-pointer"
           >
             {yearOptions.map((opt) => (
               <option key={opt.label} value={opt.label}>
@@ -312,7 +312,7 @@ function ProfileHeatmap({
           <button
             onClick={() => fetchData(mode, true)}
             disabled={loading}
-            className="p-1.5 border border-border-custom rounded-sm text-muted hover:text-accent hover:border-accent transition-colors duration-150 disabled:opacity-40"
+            className="p-1.5 border border-border-custom text-muted hover:text-accent hover:border-accent transition-colors duration-150 disabled:opacity-40 cursor-pointer"
             title="Refetch live data"
             aria-label="Refetch live data"
           >
@@ -466,7 +466,7 @@ export default function CodingProfiles() {
       {/* Uniform Section Heading */}
       <div className="border-b border-border-custom pb-4 flex items-center justify-between">
         <h2 className="font-serif text-5xl md:text-6xl tracking-tight text-foreground font-normal">
-          04 / Code Profiles
+          Code Profiles
         </h2>
         <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-mono text-muted">
           <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />

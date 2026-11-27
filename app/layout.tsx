@@ -176,17 +176,8 @@ export default function RootLayout({
               (function() {
                 try {
                   const theme = localStorage.getItem('theme');
-                  if (theme === 'dark') {
-                    document.documentElement.classList.add('dark');
-                  } else if (theme === 'light') {
-                    document.documentElement.classList.remove('dark');
-                  } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-                    // Note: Default is light as requested by user ("keep the default light")
-                    // So we only use prefers-color-scheme if user hasn't explicitly set light mode, 
-                    // but since user requested "keep the default light", we can default to light.
-                    // Let's check: if no preference exists, we default to light.
-                    document.documentElement.classList.remove('dark');
-                  }
+                try {
+                  document.documentElement.classList.remove('dark');
                 } catch (e) {}
               })();
             `,
