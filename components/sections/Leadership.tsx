@@ -88,7 +88,7 @@ export default function Leadership() {
     >
       {/* ─── SECTION 07: Leadership Header ─── */}
       <div className="border-b border-border-custom pb-4 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-3">
-        <h2 className="font-serif text-5xl md:text-6xl tracking-tight text-foreground">
+        <h2 className="font-display font-medium text-5xl md:text-6xl tracking-[-0.01em] leading-[1] text-foreground">
           Leadership
         </h2>
         <p className="text-xs sm:text-sm text-muted font-mono max-w-xs sm:text-right">
@@ -157,7 +157,7 @@ export default function Leadership() {
           {/* Right Column: Impact Metric Stats from Live Portal */}
           <div className="md:col-span-3 flex md:flex-col gap-8 md:gap-5 font-mono md:pl-4">
             <div>
-              <div className="font-serif text-3xl sm:text-4xl font-bold text-foreground">
+              <div className="font-display text-3xl sm:text-4xl font-bold leading-none tracking-[0.01em] text-foreground">
                 25+
               </div>
               <div className="text-xs text-muted">
@@ -166,7 +166,7 @@ export default function Leadership() {
             </div>
 
             <div>
-              <div className="font-serif text-3xl sm:text-4xl font-bold text-foreground">
+              <div className="font-display text-3xl sm:text-4xl font-bold leading-none tracking-[0.01em] text-foreground">
                 10+
               </div>
               <div className="text-xs text-muted">
@@ -239,7 +239,7 @@ export default function Leadership() {
           {/* Right Column: Impact Metric Stats */}
           <div className="md:col-span-3 flex md:flex-col gap-8 md:gap-5 font-mono md:pl-4">
             <div>
-              <div className="font-serif text-2xl sm:text-3xl font-bold text-foreground">
+              <div className="font-display text-3xl sm:text-4xl font-bold leading-none tracking-[0.01em] text-foreground">
                 6+
               </div>
               <div className="text-xs text-muted">
@@ -248,7 +248,7 @@ export default function Leadership() {
             </div>
 
             <div>
-              <div className="font-serif text-2xl sm:text-3xl font-bold text-foreground">
+              <div className="font-display text-3xl sm:text-4xl font-bold leading-none tracking-[0.01em] text-foreground">
                 1
               </div>
               <div className="text-xs text-muted">

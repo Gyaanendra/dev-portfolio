@@ -465,7 +465,7 @@ export default function CodingProfiles() {
     >
       {/* Uniform Section Heading */}
       <div className="border-b border-border-custom pb-4 flex items-center justify-between">
-        <h2 className="font-serif text-5xl md:text-6xl tracking-tight text-foreground font-normal">
+        <h2 className="font-display font-medium text-5xl md:text-6xl tracking-[-0.01em] leading-[1] text-foreground">
           Code Profiles
         </h2>
         <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-mono text-muted">

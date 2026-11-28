@@ -27,7 +27,7 @@ export default function NotFound() {
       <main className="max-w-6xl mx-auto w-full px-5 sm:px-10 lg:px-12 py-8 sm:py-12 flex flex-col-reverse lg:flex-row items-center justify-between gap-10 lg:gap-12 my-auto">
         {/* Left: Punchy Techy-Intellectual Copy + Go Back Link */}
         <div className="flex flex-col gap-4 sm:gap-5 max-w-md text-center lg:text-left items-center lg:items-start">
-          <h1 className="font-serif font-bold text-4xl sm:text-6xl lg:text-7xl tracking-tight leading-none text-foreground">
+          <h1 className="font-mono font-bold text-4xl sm:text-6xl lg:text-7xl tracking-tight leading-none text-foreground">
             Segfault!
           </h1>
 
@@ -61,7 +61,7 @@ export default function NotFound() {
 
         {/* Right: Fluid Adaptive 4 [Tesla Ink] 4 Collage (matched cap-height proportions) */}
         <div className="relative flex items-center justify-center select-none">
-          <div className="relative flex items-baseline justify-center font-serif font-bold text-[clamp(6rem,18vw,13.5rem)] leading-[0.78] tracking-tighter text-foreground">
+          <div className="relative flex items-baseline justify-center font-display font-black text-[clamp(6rem,18vw,13.5rem)] leading-[0.95] tracking-[-0.01em] text-foreground">
             <span>4</span>
             <div className="relative -mx-[0.04em] -translate-y-[0.18em] w-[1.15em] h-[1.15em] shrink-0 self-end pointer-events-none">
               <Image

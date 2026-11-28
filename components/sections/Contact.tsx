@@ -45,7 +45,7 @@ export default function Contact() {
 
       {/* ─── SECTION HEADING: 09 / Contact + ARROW (Uniform with all sections) ─── */}
       <div className="border-b border-border-custom pb-4 flex items-baseline justify-between gap-4 mt-6 sm:mt-8 md:mt-10 mb-8 sm:mb-12">
-        <h2 className="font-serif text-5xl md:text-6xl tracking-tight text-foreground">
+        <h2 className="font-display font-medium text-5xl md:text-6xl tracking-[-0.01em] leading-[1] text-foreground">
           Contact
         </h2>
 

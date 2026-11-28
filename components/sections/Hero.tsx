@@ -110,7 +110,9 @@ export default function Hero() {
             <a href="#contact" className="hover:text-accent transition-colors hidden sm:inline">
               Contact
             </a>
-            <span className="font-bold text-foreground">20.26</span>
+            <span className="font-display font-bold text-[28px] leading-none tracking-[0.01em] text-foreground">
+              20.26
+            </span>
           </div>
         </div>
 
@@ -120,7 +122,7 @@ export default function Hero() {
             <p className="text-xs font-mono uppercase tracking-[0.25em] text-accent font-bold">
               AI Engineer &amp; Full Stack Developer
             </p>
-            <h1 className="font-serif font-bold text-4xl sm:text-6xl xl:text-[4.5rem] tracking-tight uppercase leading-[1.0] text-foreground">
+            <h1 className="font-display font-black text-4xl sm:text-6xl xl:text-[4.5rem] tracking-[-0.01em] uppercase leading-[0.98] text-foreground">
               GYANENDRA
               <br />
               PRAKASH

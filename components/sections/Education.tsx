@@ -9,7 +9,7 @@ export default function Education() {
     >
       {/* ─── SECTION 06: Education ─── */}
       <div className="border-b border-border-custom pb-4 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-2">
-        <h2 className="font-serif text-5xl md:text-6xl tracking-tight text-foreground">
+        <h2 className="font-display font-medium text-5xl md:text-6xl tracking-[-0.01em] leading-[1] text-foreground">
           Education
         </h2>
         <span className="text-xs font-mono text-muted">

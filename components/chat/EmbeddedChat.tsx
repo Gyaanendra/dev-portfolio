@@ -23,6 +23,7 @@ interface Message {
 
 interface EmbeddedChatProps {
   isOpen?: boolean;
+  onOpen?: () => void;
   onClose?: () => void;
 }
 
@@ -76,7 +77,7 @@ function FormattedMessage({ content }: { content: string }) {
   const lines = content.split("\n");
 
   return (
-    <div className="space-y-2 text-[15px] font-mono leading-relaxed text-foreground/90">
+    <div className="space-y-2.5 text-[13.5px] sm:text-[14px] font-mono leading-[1.7] text-foreground/85">
       {lines.map((line, idx) => {
         const trimmed = line.trim();
 
@@ -89,7 +90,7 @@ function FormattedMessage({ content }: { content: string }) {
           return (
             <h4
               key={idx}
-              className="font-bold text-foreground pt-1 text-[15px] tracking-tight"
+              className="font-bold text-foreground pt-1.5 text-[14px] tracking-tight"
             >
               {renderInlineStyles(headingText)}
             </h4>
@@ -99,9 +100,11 @@ function FormattedMessage({ content }: { content: string }) {
         if (/^[-*•]\s+/.test(trimmed)) {
           const itemText = trimmed.replace(/^[-*•]\s+/, "");
           return (
-            <div key={idx} className="flex items-start gap-2 pl-1">
-              <span className="text-accent select-none mt-0.5 text-xs font-bold">•</span>
-              <span className="flex-1 leading-relaxed">{renderInlineStyles(itemText)}</span>
+            <div key={idx} className="flex items-start gap-2.5 pl-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-accent/80 shrink-0 mt-[9px]" />
+              <span className="flex-1 min-w-0 break-words leading-[1.65]">
+                {renderInlineStyles(itemText)}
+              </span>
             </div>
           );
         }
@@ -109,15 +112,19 @@ function FormattedMessage({ content }: { content: string }) {
         const numMatch = trimmed.match(/^(\d+)\.\s+(.*)/);
         if (numMatch) {
           return (
-            <div key={idx} className="flex items-start gap-2 pl-1">
-              <span className="text-accent font-semibold select-none text-xs">{numMatch[1]}.</span>
-              <span className="flex-1 leading-relaxed">{renderInlineStyles(numMatch[2])}</span>
+            <div key={idx} className="flex items-start gap-2.5 pl-1">
+              <span className="text-accent font-bold select-none text-xs mt-[2px] shrink-0">
+                {numMatch[1]}.
+              </span>
+              <span className="flex-1 min-w-0 break-words leading-[1.65]">
+                {renderInlineStyles(numMatch[2])}
+              </span>
             </div>
           );
         }
 
         return (
-          <p key={idx} className="break-words leading-relaxed">
+          <p key={idx} className="break-words leading-[1.7]">
             {renderInlineStyles(line)}
           </p>
         );
@@ -165,7 +172,7 @@ function renderInlineStyles(text: string): React.ReactNode[] {
           href={href}
           target={isEmail || isTel ? undefined : "_blank"}
           rel={isEmail || isTel ? undefined : "noopener noreferrer"}
-          className="text-accent underline underline-offset-2 hover:opacity-80 transition-opacity font-semibold"
+          className="text-accent underline underline-offset-3 decoration-accent/40 hover:decoration-accent transition-colors font-semibold break-all"
         >
           {label} {!isEmail && !isTel && "↗"}
         </a>
@@ -179,7 +186,7 @@ function renderInlineStyles(text: string): React.ReactNode[] {
           href={part}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-accent underline underline-offset-2 hover:opacity-80 transition-opacity font-semibold"
+          className="text-accent underline underline-offset-3 decoration-accent/40 hover:decoration-accent transition-colors font-semibold break-all"
         >
           {part} ↗
         </a>
@@ -190,17 +197,8 @@ function renderInlineStyles(text: string): React.ReactNode[] {
   });
 }
 
-export default function EmbeddedChat({ isOpen = false, onClose }: EmbeddedChatProps) {
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: "initial-agent-msg",
-      role: "assistant",
-      content:
-        "Hello! I'm Gyanendra's autonomous AI wingman. Ask me anything about his technical stack, engineering roles, hackathon wins, or how to collaborate.",
-      timestamp: "Just now",
-      model: "Qwen 3.8 27B",
-    },
-  ]);
+export default function EmbeddedChat({ isOpen = false, onOpen, onClose }: EmbeddedChatProps) {
+  const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -511,15 +509,7 @@ export default function EmbeddedChat({ isOpen = false, onClose }: EmbeddedChatPr
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();
     }
-    setMessages([
-      {
-        id: "initial-agent-msg",
-        role: "assistant",
-        content: "Session cleared. How can I help you?",
-        timestamp: "Just now",
-        model: activeModel,
-      },
-    ]);
+    setMessages([]);
     setErrorMessage(null);
     setIsLoading(false);
     setActiveToolRunning(null);
@@ -530,146 +520,173 @@ export default function EmbeddedChat({ isOpen = false, onClose }: EmbeddedChatPr
     <>
       {/* Backdrop overlay */}
       <div
-        className={`fixed inset-0 z-[998] bg-black/40 backdrop-blur-[2px] transition-opacity duration-300 ${
+        className={`fixed inset-0 z-[998] bg-black/25 backdrop-blur-[2px] transition-opacity duration-300 ${
           isOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
         }`}
         onClick={onClose}
         aria-hidden="true"
       />
 
-      {/* Slide-from-right chat panel */}
+      {/* Bottom-Right Floating INTJ Avatar Launcher (when chat is closed) */}
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label="Open AI Chat"
+        className={`fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[997] group flex flex-col items-end gap-1.5 cursor-pointer transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+          isOpen
+            ? "opacity-0 scale-75 translate-y-4 pointer-events-none"
+            : "opacity-100 scale-100 translate-y-0 pointer-events-auto"
+        }`}
+      >
+        <span className="opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 transition-all duration-200 px-2.5 py-1 rounded-full bg-foreground text-background text-[10px] font-mono font-bold uppercase tracking-wider shadow-md">
+          Ask AI · INTJ
+        </span>
+        <div className="relative w-16 h-18 sm:w-20 sm:h-22 animate-[intjFloat_3.4s_ease-in-out_infinite] group-hover:scale-110 group-hover:-rotate-3 transition-transform duration-300 drop-shadow-[0_10px_20px_rgba(0,0,0,0.18)]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/intj-avatar.png"
+            alt="INTJ AI Assistant"
+            className="w-full h-full object-contain select-none"
+          />
+          <span className="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-accent ring-2 ring-background animate-pulse" />
+        </div>
+      </button>
+
+      {/* Floating Rounded Chat Window Wrapper (overflow-visible so avatar can hang from top-left) */}
       <div
         id="agent-chat"
         role="dialog"
         aria-modal="true"
         aria-label="AI Chat with Gyanendra"
-        className={`fixed top-0 right-0 bottom-0 z-[999] flex flex-col w-full sm:w-[420px] md:w-[460px] bg-background border-l border-border-custom shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] font-mono ${
-          isOpen ? "translate-x-0" : "translate-x-full"
+        className={`fixed inset-x-3 bottom-3 sm:inset-x-auto sm:bottom-6 sm:right-6 z-[999] sm:w-[440px] md:w-[480px] h-[85dvh] sm:h-[min(82vh,680px)] transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] origin-bottom-right font-mono ${
+          isOpen
+            ? "opacity-100 scale-100 translate-y-0 pointer-events-auto"
+            : "opacity-0 scale-90 translate-y-6 pointer-events-none"
         }`}
       >
-        {/* ── HEADER BAR ── */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-border-custom bg-background/95 backdrop-blur-sm shrink-0">
-          <div className="flex items-center gap-2.5">
-            {/* Agent Avatar */}
-            <div className="relative w-8 h-8 rounded-full bg-gradient-to-tr from-[#00D2FF] via-[#0080FF] to-cyan-400 text-white flex items-center justify-center shrink-0 shadow-[0_0_12px_rgba(0,210,255,0.35)] ring-1 ring-accent/40">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 2v4" /><path d="m4.93 4.93 2.83 2.83" /><path d="M2 12h4" />
-                <path d="m4.93 19.07 2.83-2.83" /><path d="M12 22v-4" />
-                <path d="m19.07 19.07-2.83-2.83" /><path d="M22 12h-4" />
-                <path d="m19.07 4.93-2.83 2.83" /><circle cx="12" cy="12" r="3" fill="currentColor" />
-              </svg>
-              <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 dark:bg-[#00D2FF] border-2 border-background ring-1 ring-accent animate-pulse" />
-            </div>
-
-            <div>
-              <p className="text-sm font-bold text-foreground tracking-tight leading-none">Gyanendra AI</p>
-              <p className="text-[11px] text-muted mt-0.5 flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse inline-block" />
-                <span>{activeModel}{isFallbackActive && " (Failover)"}</span>
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            {/* Clear button */}
-            <button
-              onClick={handleClearChat}
-              title="Clear conversation"
-              className="w-7 h-7 rounded-full border border-border-custom hover:border-accent hover:text-accent flex items-center justify-center text-muted transition-colors cursor-pointer"
-              aria-label="Clear chat"
-            >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
-                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
-              </svg>
-            </button>
-
-            {/* Close button */}
-            <button
-              onClick={onClose}
-              title="Close chat"
-              className="w-7 h-7 rounded-full border border-border-custom hover:border-accent hover:text-accent flex items-center justify-center text-muted transition-colors cursor-pointer"
-              aria-label="Close chat"
-            >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M18 6 6 18" /><path d="m6 6 12 12" />
-              </svg>
-            </button>
-          </div>
-        </div>
-
-        {/* ── STARTER PROMPTS ── */}
-        <div className="px-3 py-2 border-b border-border-custom/50 bg-foreground/[0.015] flex items-center gap-2 overflow-x-auto shrink-0"
-          style={{ scrollbarWidth: "none" }}
+        {/* Hanging INTJ Avatar perched on the Top-Left Corner of the Open Chat Window */}
+        <button
+          type="button"
+          onClick={onClose}
+          title="Minimize chat"
+          aria-label="Minimize chat"
+          className={`absolute -top-8 -left-3 sm:-top-11 sm:-left-7 z-20 w-16 h-18 sm:w-20 sm:h-22 cursor-pointer transition-all duration-500 delay-100 ease-[cubic-bezier(0.34,1.56,0.64,1)] origin-top animate-[intjHang_4.2s_ease-in-out_infinite] hover:scale-105 drop-shadow-[0_12px_20px_rgba(0,0,0,0.2)] ${
+            isOpen ? "opacity-100 scale-100" : "opacity-0 scale-50"
+          }`}
         >
-          <span className="text-xs text-muted uppercase tracking-widest font-bold shrink-0">Ask:</span>
-          <div className="flex items-center gap-1.5 flex-nowrap">
-            {STARTER_PROMPTS.map((prompt, i) => (
-              <button
-                key={i}
-                onClick={() => sendMessage(prompt)}
-                disabled={isLoading}
-                className="whitespace-nowrap px-2.5 py-1 rounded-full border border-border-custom bg-card/50 hover:border-accent hover:text-accent transition-colors text-foreground/75 cursor-pointer text-xs disabled:opacity-40 shrink-0"
-              >
-                {prompt}
-              </button>
-            ))}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/intj-avatar.png"
+            alt="INTJ AI Assistant Hanging"
+            className="w-full h-full object-contain select-none"
+          />
+        </button>
+
+        {/* Inner Rounded Chat Card */}
+        <div className="w-full h-full flex flex-col bg-[#FAF9F6] border border-[#E2E0DA] rounded-3xl shadow-[0_24px_64px_rgba(0,0,0,0.14)] overflow-hidden">
+          {/* ── MINIMAL TOP BAR ── */}
+          <div className="flex items-center justify-between pl-12 sm:pl-14 pr-4 py-3 border-b border-[#ECEAE4] bg-[#FAF9F6]/90 backdrop-blur-md shrink-0">
+          {/* New / Clear session button */}
+          <button
+            onClick={handleClearChat}
+            title="New conversation"
+            className="w-8 h-8 rounded-lg border border-[#E7E5E0] bg-white hover:border-foreground/30 flex items-center justify-center text-foreground/70 hover:text-foreground transition-colors cursor-pointer"
+            aria-label="New conversation"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 5v14" /><path d="M5 12h14" />
+            </svg>
+          </button>
+
+          {/* Center Pill */}
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F1F0EC] border border-[#E7E5E0] text-xs text-foreground/80">
+            <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
+            <span className="font-semibold text-foreground">Gyanendra AI</span>
+            <span className="text-muted">·</span>
+            <span className="text-muted text-[11px]">{activeModel}{isFallbackActive ? " (Failover)" : ""}</span>
           </div>
+
+          {/* Close button */}
+          <button
+            onClick={onClose}
+            title="Close chat"
+            className="w-8 h-8 rounded-lg border border-[#E7E5E0] bg-white hover:border-foreground/30 flex items-center justify-center text-foreground/70 hover:text-foreground transition-colors cursor-pointer"
+            aria-label="Close chat"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M18 6 6 18" /><path d="m6 6 12 12" />
+            </svg>
+          </button>
         </div>
 
-        {/* ── MESSAGE THREAD ── */}
+        {/* ── MESSAGE THREAD / CENTERED WELCOME STATE ── */}
         <div
           ref={messagesContainerRef}
           data-lenis-prevent="true"
           onWheel={(e) => e.stopPropagation()}
           onTouchMove={(e) => e.stopPropagation()}
-          className="flex-1 overflow-y-auto p-4 space-y-5 overscroll-contain"
+          className="flex-1 overflow-y-auto px-5 sm:px-6 py-4 space-y-6 overscroll-contain flex flex-col"
           style={{
             scrollbarWidth: "thin",
-            scrollbarColor: "var(--border) transparent",
+            scrollbarColor: "#D6D3CD transparent",
           }}
         >
-          {messages.map((msg) => (
-            <div
-              key={msg.id}
-              className={`flex items-start gap-2.5 ${msg.role === "user" ? "flex-row-reverse" : ""}`}
-            >
-              {/* Avatar */}
-              {msg.role === "user" ? (
-                <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-neutral-800 via-neutral-700 to-neutral-600 dark:from-neutral-200 dark:via-neutral-100 dark:to-white text-white dark:text-black flex items-center justify-center shrink-0 shadow-sm ring-1 ring-foreground/20">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" />
-                  </svg>
-                </div>
-              ) : (
-                <div className="relative w-7 h-7 rounded-full bg-gradient-to-tr from-[#00D2FF] via-[#0080FF] to-cyan-400 text-white flex items-center justify-center shrink-0 shadow-[0_0_10px_rgba(0,210,255,0.35)] ring-1 ring-accent/40">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M12 2v4" /><path d="m4.93 4.93 2.83 2.83" /><path d="M2 12h4" />
-                    <path d="m4.93 19.07 2.83-2.83" /><path d="M12 22v-4" />
-                    <path d="m19.07 19.07-2.83-2.83" /><path d="M22 12h-4" />
-                    <path d="m19.07 4.93-2.83 2.83" /><circle cx="12" cy="12" r="3" fill="currentColor" />
-                  </svg>
-                </div>
-              )}
+          {messages.length === 0 ? (
+            /* Centered Minimal Welcome State (matching reference) */
+            <div className="my-auto flex flex-col items-center text-center gap-4 py-4">
+              {/* Minimalist Geometric Mark */}
+              <div className="w-9 h-9 flex items-center justify-center text-foreground">
+                <svg width="28" height="28" viewBox="0 0 32 32" fill="currentColor">
+                  <path d="M8 6h6v12h10v6H8V6z" />
+                  <path d="M18 6h8v6h-8V6z" opacity="0.75" />
+                </svg>
+              </div>
 
-              {/* Message bubble */}
-              <div className={`flex-1 space-y-1.5 ${msg.role === "user" ? "flex flex-col items-end" : ""}`}>
+              <div className="space-y-1.5">
+                <h3 className="font-serif text-xl sm:text-2xl tracking-tight text-foreground">
+                  Ask about Gyanendra.
+                </h3>
+                <p className="text-[11px] sm:text-xs text-muted max-w-xs mx-auto leading-relaxed">
+                  Explore his AI engineering work, full-stack architecture, hackathon wins, or availability.
+                </p>
+              </div>
+
+              {/* Clean Starter Prompt Pills */}
+              <div className="flex flex-wrap items-center justify-center gap-1.5 max-w-sm pt-1">
+                {STARTER_PROMPTS.map((prompt, i) => (
+                  <button
+                    key={i}
+                    onClick={() => sendMessage(prompt)}
+                    disabled={isLoading}
+                    className="px-3 py-1.5 rounded-xl border border-[#E7E5E0] bg-white hover:border-accent hover:text-accent transition-colors text-foreground/80 cursor-pointer text-[11px] disabled:opacity-40 shadow-[0_1px_2px_rgba(0,0,0,0.02)]"
+                  >
+                    {prompt}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            messages.map((msg) => (
+              <div
+                key={msg.id}
+                className={`flex flex-col ${msg.role === "user" ? "items-end" : "items-start"}`}
+              >
                 {/* Tool events */}
                 {msg.role === "assistant" && msg.toolEvents && msg.toolEvents.length > 0 && (
-                  <div className="mb-1.5">
+                  <div className="mb-2">
                     <button
                       onClick={() => toggleToolExpanded(msg.id)}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-border-custom bg-foreground/[0.03] hover:border-accent/60 text-xs text-muted hover:text-foreground transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[#E7E5E0] bg-white hover:border-accent/60 text-[11px] text-muted hover:text-foreground transition-colors cursor-pointer"
                     >
                       <span className="text-accent font-bold">⚙</span>
-                      <span>Used {msg.toolEvents.length} tool{msg.toolEvents.length > 1 ? "s" : ""}</span>
+                      <span>Checked {msg.toolEvents.length} portfolio source{msg.toolEvents.length > 1 ? "s" : ""}</span>
                       <span className="text-[10px] text-muted">{expandedTools[msg.id] ? "▲" : "▼"}</span>
                     </button>
 
                     {expandedTools[msg.id] && (
-                      <div className="mt-1.5 p-2.5 rounded-lg border border-border-custom bg-card/40 space-y-1.5 text-xs">
-                        <div className="text-[10px] text-muted uppercase font-bold tracking-wider border-b border-border-custom pb-1 flex justify-between">
-                          <span>SSE TOOL EXECUTION TRACE</span>
+                      <div className="mt-1.5 p-2.5 rounded-xl border border-[#E7E5E0] bg-white space-y-1.5 text-xs max-w-full">
+                        <div className="text-[10px] text-muted uppercase font-bold tracking-wider border-b border-[#E7E5E0] pb-1 flex justify-between gap-4">
+                          <span>PORTFOLIO TOOL TRACE</span>
                           <span className="text-accent">{msg.model || activeModel}</span>
                         </div>
                         {msg.toolEvents.map((toolEv) => (
@@ -690,8 +707,8 @@ export default function EmbeddedChat({ isOpen = false, onClose }: EmbeddedChatPr
 
                 {/* Message content */}
                 {msg.role === "user" ? (
-                  <div className="inline-block max-w-[85%] bg-foreground/[0.06] dark:bg-foreground/[0.08] border border-border-custom rounded-2xl rounded-tr-sm px-3.5 py-2.5">
-                    <p className="text-[15px] text-foreground font-mono leading-relaxed whitespace-pre-wrap">
+                  <div className="max-w-[85%] bg-[#ECEBE6] text-foreground rounded-2xl rounded-br-sm px-4 py-2.5">
+                    <p className="text-[14px] text-foreground font-mono leading-relaxed whitespace-pre-wrap">
                       {msg.content}
                     </p>
                   </div>
@@ -703,14 +720,14 @@ export default function EmbeddedChat({ isOpen = false, onClose }: EmbeddedChatPr
 
                 {/* Assistant actions */}
                 {msg.role === "assistant" && msg.content && (
-                  <div className="flex items-center gap-2 pt-0.5 text-muted">
+                  <div className="flex items-center gap-2 pt-1.5 text-muted">
                     <button
                       onClick={() => copyToClipboard(msg.content, msg.id)}
                       className="hover:text-foreground transition-colors cursor-pointer p-0.5 rounded"
                       title="Copy response"
                     >
                       {copiedId === msg.id ? (
-                        <span className="text-accent text-xs font-bold">✓ Copied</span>
+                        <span className="text-accent text-[11px] font-bold">✓ Copied</span>
                       ) : (
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                           <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
@@ -721,41 +738,26 @@ export default function EmbeddedChat({ isOpen = false, onClose }: EmbeddedChatPr
                   </div>
                 )}
               </div>
-            </div>
-          ))}
+            ))
+          )}
 
           {/* Active tool running */}
           {isLoading && activeToolRunning && (
-            <div className="flex items-start gap-2.5">
-              <div className="relative w-7 h-7 rounded-full bg-gradient-to-tr from-[#00D2FF] via-[#0080FF] to-cyan-400 text-white flex items-center justify-center shrink-0 shadow-[0_0_10px_rgba(0,210,255,0.35)] ring-1 ring-accent/40">
-                <span className="w-2 h-2 bg-white rounded-full animate-ping" />
-              </div>
-              <div className="flex-1 pt-1">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-accent/40 bg-accent/5 text-xs text-foreground font-medium">
-                  <span className="text-accent animate-spin">⚙</span>
-                  <span>Calling {activeToolRunning}()</span>
-                  <span className="text-muted animate-pulse">Querying portfolio...</span>
-                </div>
-              </div>
+            <div className="flex items-center gap-2 text-xs text-muted">
+              <span className="text-accent animate-spin">⚙</span>
+              <span>Reading {activeToolRunning}()...</span>
             </div>
           )}
 
           {/* SSE Status */}
           {isLoading && !activeToolRunning && (
-            <div className="flex items-start gap-2.5">
-              <div className="relative w-7 h-7 rounded-full bg-gradient-to-tr from-[#00D2FF] via-[#0080FF] to-cyan-400 text-white flex items-center justify-center shrink-0 shadow-[0_0_10px_rgba(0,210,255,0.35)] ring-1 ring-accent/40">
-                <span className="w-2 h-2 bg-white rounded-full animate-pulse" />
-              </div>
-              <div className="flex-1 pt-1.5 flex items-center gap-1.5">
-                <span className="text-xs text-muted font-medium">
-                  {activeSseStatus || "Gyanendra AI is thinking..."}
-                </span>
-                <span className="flex space-x-0.5">
-                  <span className="w-1 h-1 bg-accent rounded-full animate-bounce" />
-                  <span className="w-1 h-1 bg-accent rounded-full animate-bounce [animation-delay:0.15s]" />
-                  <span className="w-1 h-1 bg-accent rounded-full animate-bounce [animation-delay:0.3s]" />
-                </span>
-              </div>
+            <div className="flex items-center gap-2 text-xs text-muted">
+              <span>{activeSseStatus || "Thinking..."}</span>
+              <span className="flex space-x-0.5">
+                <span className="w-1 h-1 bg-accent rounded-full animate-bounce" />
+                <span className="w-1 h-1 bg-accent rounded-full animate-bounce [animation-delay:0.15s]" />
+                <span className="w-1 h-1 bg-accent rounded-full animate-bounce [animation-delay:0.3s]" />
+              </span>
             </div>
           )}
 
@@ -772,7 +774,7 @@ export default function EmbeddedChat({ isOpen = false, onClose }: EmbeddedChatPr
                   <a
                     href="#contact"
                     onClick={onClose}
-                    className="px-2.5 py-1 rounded bg-accent text-background dark:text-black font-bold text-[10px] hover:opacity-90 transition-opacity"
+                    className="px-2.5 py-1 rounded bg-accent text-white font-bold text-[10px] hover:opacity-90 transition-opacity"
                   >
                     Contact Gyanendra →
                   </a>
@@ -782,28 +784,43 @@ export default function EmbeddedChat({ isOpen = false, onClose }: EmbeddedChatPr
           )}
         </div>
 
-        {/* ── INPUT AREA ── */}
-        <div className="p-3 border-t border-border-custom bg-background/95 shrink-0">
-          <div className="rounded-xl border border-border-custom bg-card/90 dark:bg-[#0f0f0f] shadow-sm focus-within:border-accent/70 transition-all p-2.5 space-y-2">
+        {/* ── ELEVATED COMPOSER CARD (matching reference) ── */}
+        <div className="px-4 pb-4 pt-2 shrink-0">
+          <div className="rounded-2xl border border-[#E7E5E0] bg-white shadow-[0_2px_10px_rgba(0,0,0,0.03)] focus-within:border-foreground/30 transition-all p-3 space-y-3">
             <textarea
               ref={inputRef}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Ask about Gyanendra..."
+              placeholder="How can I help you today?"
               rows={1}
               disabled={isLoading}
-              className="w-full max-h-28 bg-transparent resize-none text-[15px] text-foreground placeholder:text-muted/55 focus:outline-none leading-relaxed py-0.5 px-1 font-mono"
+              className="w-full max-h-28 bg-transparent resize-none text-[14px] text-foreground placeholder:text-muted/70 focus:outline-none leading-relaxed px-1 font-mono"
             />
 
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] text-muted/60 px-1">Enter to send · Shift+Enter for newline</span>
+            <div className="flex items-center justify-between pt-0.5">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleClearChat}
+                  title="Reset chat"
+                  className="w-7 h-7 rounded-full border border-[#E7E5E0] hover:border-foreground/30 flex items-center justify-center text-muted hover:text-foreground transition-colors cursor-pointer"
+                  aria-label="Reset chat"
+                >
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 5v14" /><path d="M5 12h14" />
+                  </svg>
+                </button>
+                <span className="text-[11px] text-muted font-mono">
+                  {activeModel}
+                </span>
+              </div>
 
               <div className="flex items-center gap-1.5">
                 {isLoading ? (
                   <button
                     onClick={() => abortControllerRef.current?.abort()}
-                    className="px-3 py-1.5 rounded-full bg-red-500/10 text-red-400 hover:bg-red-500/20 text-xs font-bold transition-colors cursor-pointer"
+                    className="px-3 py-1.5 rounded-full bg-foreground text-background text-xs font-bold transition-opacity hover:opacity-85 cursor-pointer"
                   >
                     Stop
                   </button>
@@ -811,22 +828,18 @@ export default function EmbeddedChat({ isOpen = false, onClose }: EmbeddedChatPr
                   <button
                     onClick={() => sendMessage(input)}
                     disabled={!input.trim()}
-                    className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-accent text-background dark:text-black hover:opacity-95 font-semibold text-sm disabled:opacity-40 transition-all cursor-pointer disabled:cursor-not-allowed shadow-sm"
+                    className="w-8 h-8 rounded-full bg-foreground text-background hover:bg-accent flex items-center justify-center disabled:opacity-30 transition-colors cursor-pointer disabled:cursor-not-allowed"
                     aria-label="Send message"
                   >
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="m22 2-7 20-4-9-9-4Z" /><path d="M22 2 11 13" />
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M12 19V5" /><path d="m5 12 7-7 7 7" />
                     </svg>
-                    <span>Send</span>
                   </button>
                 )}
               </div>
             </div>
           </div>
-
-          <p className="text-center text-[11px] text-muted/50 pt-2">
-            Grounded in Gyanendra&apos;s real portfolio data
-          </p>
+        </div>
         </div>
       </div>
     </>

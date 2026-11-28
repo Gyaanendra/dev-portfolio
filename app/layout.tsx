@@ -1,8 +1,15 @@
 import type { Metadata } from "next";
-import { Titillium_Web, Space_Grotesk, JetBrains_Mono } from "next/font/google";
+import { Titillium_Web, Space_Grotesk, JetBrains_Mono, Doto } from "next/font/google";
 import localFont from "next/font/local";
 import LenisProvider from "@/components/LenisProvider";
 import "./globals.css";
+
+const doto = Doto({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-display",
+  axes: ["ROND"],
+});
 
 const titilliumWeb = Titillium_Web({
   weight: ["300", "400", "600", "700", "900"],
@@ -166,7 +173,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${trtInterval.variable} ${titilliumWeb.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${doto.variable} ${trtInterval.variable} ${titilliumWeb.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>

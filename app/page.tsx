@@ -347,8 +347,12 @@ export default function Home() {
       {/* FOOTER */}
       <Footer />
 
-      {/* FLOATING AI CHAT PANEL (slide-from-right overlay) */}
-      <EmbeddedChat isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} />
+      {/* FLOATING AI CHAT PANEL */}
+      <EmbeddedChat
+        isOpen={isChatOpen}
+        onOpen={() => setIsChatOpen(true)}
+        onClose={() => setIsChatOpen(false)}
+      />
     </div>
   );
 }

@@ -19,7 +19,7 @@ export default function Projects() {
     >
       {/* Section Header */}
       <div className="border-b border-border-custom pb-4 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-2">
-        <h2 className="font-serif text-5xl md:text-6xl tracking-tight text-foreground">
+        <h2 className="font-display font-medium text-5xl md:text-6xl tracking-[-0.01em] leading-[1] text-foreground">
           Projects
         </h2>
         <span className="text-xs font-mono text-muted">
@@ -82,7 +82,7 @@ export default function Projects() {
               {/* Left Column: Num + Title + Description */}
               <div className="flex flex-col gap-2 max-w-2xl">
                 <div className="flex items-baseline gap-3 flex-wrap">
-                  <span className="text-xs text-accent font-bold select-none">
+                  <span className="font-display text-[28px] leading-none text-accent font-bold tracking-[0.01em] select-none">
                     0{numStr}
                   </span>
                   <h3 className="font-serif text-2xl md:text-3xl font-bold tracking-tight text-foreground transition-colors group-hover:text-accent">
