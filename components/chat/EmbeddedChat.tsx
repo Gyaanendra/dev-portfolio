@@ -203,7 +203,7 @@ export default function EmbeddedChat({ isOpen = false, onOpen, onClose }: Embedd
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const [activeModel, setActiveModel] = useState<string>("Qwen 3.8 27B");
+  const [activeModel, setActiveModel] = useState<string>("Llama 3.3 70B");
   const [isFallbackActive, setIsFallbackActive] = useState<boolean>(false);
   const [activeSseStatus, setActiveSseStatus] = useState<string | null>(null);
   const [activeToolRunning, setActiveToolRunning] = useState<string | null>(null);

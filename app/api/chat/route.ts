@@ -2,6 +2,12 @@ import { createGroq } from "@ai-sdk/groq";
 import { streamText, isStepCount } from "ai";
 import { portfolioTools } from "@/lib/chat/tools";
 import { checkChatAbuseAndLimits } from "@/lib/chat/abuse-protection";
+import dataJson from "@/data/data.json";
+import workJson from "@/data/work.json";
+import projectsJson from "@/data/projects.json";
+import clubsJson from "@/data/clubs.json";
+import contactJson from "@/data/contact.json";
+import achievementsJson from "@/data/achievements.json";
 
 // Strictly read from environment variable — never hardcoded in source
 const apiKey = process.env.GROQ_API_KEY;
@@ -35,11 +41,10 @@ export const MODEL_MAPPING: Record<string, { id: string; label: string }> = {
 };
 
 export const MODEL_CASCADE = [
-  { id: "qwen/qwen3.8-27b", label: "Qwen 3.8 27B" },
   { id: "llama-3.3-70b-versatile", label: "Llama 3.3 70B" },
-  { id: "qwen/qwen3.6-27b", label: "Qwen 3.6 27B" },
   { id: "llama-3.1-8b-instant", label: "Llama 3.1 8B" },
   { id: "openai/gpt-oss-120b", label: "GPT OSS 120B" },
+  { id: "qwen/qwen3.8-27b", label: "Qwen 3.8 27B" },
 ];
 
 // Origin & Referer Verification (F1)
@@ -186,7 +191,30 @@ function validateRequestBody(body: unknown): ValidatedInput | ValidationError {
   };
 }
 
+const VERIFIED_FACTS = `
+VERIFIED PORTFOLIO FACT SHEET (SOURCE OF TRUTH — NEVER CONTRADICT OR INVENT):
+- Name: ${dataJson.name}
+- University: Bennett University, Greater Noida (3rd-year B.Tech Computer Science & Engineering) — NEVER say IIT Delhi or any other university.
+- Location: Mohali, Punjab / Greater Noida, India — NEVER say Indore or any other city.
+- Email: ${contactJson.contact.email}
+- Phone: ${contactJson.contact.tel}
+- GitHub: ${contactJson.contact.social.GitHub.url}
+- LinkedIn: ${contactJson.contact.social.LinkedIn.url}
+- X (Twitter): ${contactJson.contact.social.X.url}
+- LeetCode: https://leetcode.com/u/gyaanendra/
+- Leadership (Featured):
+  1) Tech Lead at Dean Career Cloud (DCC), SCSET, Bennett University (Aug 2025 — Present), Website: https://dcc-wesbite.vercel.app/, Metrics: 25+ mentorship sessions, 10+ industry partners.
+  2) Chief Technical Officer at Artificial Intelligence Society (AIS), Bennett University (Aug 2025 — May 2026), Website: https://ais-web-two.vercel.app/, Metrics: 6+ events organized, 1 official society site shipped.
+- Other Campus Clubs: ${clubsJson.map((c) => `${c.organization} (${c.post.map((p) => `${p.title} ${p.dates}`).join(", ")})`).join(" | ")}
+- Work Experience (all completed): ${workJson.work.map((w) => `${w.title} @ ${w.company} (${w.start} — ${w.end}, ${w.location})`).join(" | ")}
+- Verified Hackathon Wins (${achievementsJson.achievements.length}): ${achievementsJson.achievements.map((a) => `${a.title} — ${a.achievement} (${a.dates}, ${a.location})`).join(" | ")}
+- Verified Projects (${projectsJson.projects.length}): ${projectsJson.projects.map((p) => `${p.title} (${p.dates}): ${p.description} [Tech: ${p.technologies.join(", ")}]`).join(" | ")}
+- Note on Hackathon Projects: Only reference the exact projects from Verified Projects above (e.g., KnightSight EdgeVision for DeepSight Challenge, Criminal Network Analysis for Smart India Hackathon). Never invent fake project names.
+`;
+
 const SYSTEM_PROMPT = `You are Gyanendra Prakash's personal AI portfolio assistant — warm, composed, sharp, and genuinely helpful.
+
+${VERIFIED_FACTS}
 
 CONTEXT:
 - Every query is about Gyanendra Prakash. "he", "him", "his", "the developer" all refer to him.
@@ -204,7 +232,8 @@ RESPONSE STYLE — BE DYNAMIC, NOT FORMULAIC:
 - Avoid filler phrases: "Absolutely!", "Great question!", "Sure thing!", "Of course!" — cut them entirely.
 
 HONESTY & GROUNDING — MANDATORY:
-- Only state facts retrievable from the portfolio tools. NEVER invent companies, metrics, job titles, or credentials.
+- ONLY state facts present in the VERIFIED PORTFOLIO FACT SHEET above or returned by portfolio tools. NEVER guess or invent emails, phone numbers, cities, universities, companies, or project names.
+- If a detail is not in the verified data, say honestly that it isn't listed rather than fabricating it.
 - Do NOT exaggerate or use hollow superlatives: avoid "world-class", "top-tier", "exceptional", "brilliant", "extraordinary" unless directly sourced from data.
 - If a stat exists (e.g., "3x hackathon winner"), state it plainly. Don't inflate it.
 - If you don't have data for something, say so honestly: "I don't have that detail — try asking about his projects or skills instead."
